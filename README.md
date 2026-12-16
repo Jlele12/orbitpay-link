@@ -38,3 +38,13 @@ Not done yet: QR code rendering for the link, saved invoices, and a hosted deplo
 ## License
 
 MIT
+
+## Testnet proof
+
+A live end-to-end run on Stellar testnet: a payment of 1 XLM with memo
+`ORBITPAY-INV-001` to the demo seller account landed in ledger 6284698, and
+OrbitPay Link's status check reported it as paid.
+
+- Transaction: `6e352974eaae4a554c8d3257f3a5852847545f6684bf9fb0c2c6fd1d76cbdb6a`
+- Explorer: https://stellar.expert/explorer/testnet/tx/6e352974eaae4a554c8d3257f3a5852847545f6684bf9fb0c2c6fd1d76cbdb6a
+- Seller account: `GCBM6F7Q7NOOZ6JXCQ4CZFIK6ZJNWHUKSHG6XRFIU7FLCAQBCB4WCBKX`
