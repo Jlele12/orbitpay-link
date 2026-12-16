@@ -1,0 +1,1 @@
+{"description":"Payment request links for Stellar with live payment status from Horizon","engines":{"node":">=20"},"license":"MIT","name":"orbitpay-link","private":true,"scripts":{"start":"node src/server.js","test":"node --test"},"type":"commonjs","version":"0.1.0"}

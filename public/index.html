@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrbitPay Link</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 640px; padding: 0 1rem; }
+  label { display: block; margin-top: 1rem; font-weight: 600; }
+  input, select { width: 100%; padding: 0.5rem; margin-top: 0.25rem; box-sizing: border-box; }
+  button { margin-top: 1.25rem; padding: 0.6rem 1.2rem; cursor: pointer; }
+  code { word-break: break-all; }
+  #result { margin-top: 1.5rem; }
+</style>
+</head>
+<body>
+<h1>OrbitPay Link</h1>
+<p>Create a Stellar payment request link, share it, and watch Horizon until the payment lands. The payer signs in their own wallet, this page never sees a key.</p>
+<form id="form">
+  <label>Destination address <input name="destination" required placeholder="G..."></label>
+  <label>Amount <input name="amount" inputmode="decimal" placeholder="25"></label>
+  <label>Asset code <input name="assetCode" value="XLM"></label>
+  <label>Asset issuer, only for non native assets <input name="assetIssuer" placeholder="G..."></label>
+  <label>Memo, this is your invoice id <input name="memo" maxlength="28" placeholder="invoice-001"></label>
+  <label>Network
+    <select name="network"><option value="testnet">testnet</option><option value="public">public</option></select>
+  </label>
+  <button type="submit">Create payment link</button>
+</form>
+<div id="result"></div>
+<script>
+const form = document.getElementById("form");
+const result = document.getElementById("result");
+let pollTimer = null;
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(form).entries());
+  const network = data.network;
+  delete data.network;
+  const response = await fetch("/api/request", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  const body = await response.json();
+  if (!response.ok) {
+    result.innerHTML = "<p>" + body.errors.join("<br>") + "</p>";
+    return;
+  }
+  result.innerHTML =
+    '<p>Share this link with the payer.</p><p><a href="' + body.uri + '">Open in wallet</a></p>' +
+    "<p><code>" + body.uri + "</code></p><p id=\"status\">Checking Horizon...</p>";
+  const query = new URLSearchParams({ ...data, network });
+  const check = async () => {
+    const statusResponse = await fetch("/api/status?" + query.toString());
+    const status = await statusResponse.json();
+    const el = document.getElementById("status");
+    if (!el) return;
+    if (status.status === "paid") {
+      el.textContent = "Paid. Transaction " + status.transactionHash;
+      clearInterval(pollTimer);
+    } else if (status.status === "account_not_found") {
+      el.textContent = "Destination account is not funded on " + network + " yet.";
+    } else {
+      el.textContent = "Waiting for payment on " + network + ", checked " + status.checked + " recent payments.";
+    }
+  };
+  clearInterval(pollTimer);
+  check();
+  pollTimer = setInterval(check, 5000);
+});
+</script>
+</body>
+</html>
